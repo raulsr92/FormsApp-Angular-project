@@ -1,7 +1,7 @@
 <h2>Reactivos: <small> Dinámicos </small></h2>
 <hr>
 
-<form [formGroup]="myForm" autocomplete="off">
+<form [formGroup]="myForm" (ngSubmit)="onSubmit()" autocomplete="off">
 
     <!-- Nombre -->
     <div class="mb-3 row">
@@ -29,6 +29,8 @@
 
             <div class="input-group">
                 <input class="form-control"
+                       [formControl]="newFavorite"
+                       (keydown.enter)="onAddToFavorites()"
                        placeholder="Agregar favorito">
 
 
@@ -46,8 +48,7 @@
         <label class="col-sm-3 col-form-label">Favoritos</label>
 
         <div formArrayName="favoriteGames" class="col-sm-9">
-
-            @for (favoriteGame of favoriteGames.controls; track $index; let i = $index) {
+            @for (favoriteGame of favoriteGames.controls; track favoriteGame; let i = $index) {
               <div class="mb-1">
                   <div class="input-group">
                       <input
@@ -55,27 +56,32 @@
                         [formControlName]="i"
                       >
                       <button class="btn btn-outline-danger"
-                              type="button">
+                              type="button"
+                              (click)="onDeleteFavorite(i)"
+                              >
                         Eliminar
                     </button>
                   </div>
                   <!-- Aquí va el mensaje de validación  -->
-
                     @if (formUtils.isValidFieldInArray(favoriteGames,i)) {
-
                       <span class="form-text text-danger">
                         {{
-
                           formUtils.getFieldErrorInArray(favoriteGames,i)
 
                         }}
                       </span>
                     }
-
               </div>
+            }
+
+            @if (formUtils.isValidField(myForm,'favoriteGames')) {
+              <span class="form-text text-danger">
+                   Se acepta un mínimo de 2 juegos
+              </span>
             }
         </div>
     </div>
+
 
     <div class="row">
         <div class="col-sm-12">
@@ -120,5 +126,5 @@
 
 
 <span>Agregar Juego</span>
-<pre>{{ 'object' | json }}</pre>
-<pre>{{ 'object' | json }}</pre>
+<pre>{{ myForm.controls['favoriteGames'].errors| json }}</pre>
+<pre>{{ myForm.controls['favoriteGames'].value| json }}</pre>
